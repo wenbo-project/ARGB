@@ -36,6 +36,7 @@ ARGB-R/
       README.md
   docs/
     DETAILS.md
+    licenses/
   script/
     convert_dag.py
     src/
@@ -263,8 +264,8 @@ The `generated/` workspace, temporary conversions, and debug outputs are
 excluded. Dataset-specific sources, conversions, and released files are
 documented below: [StrategyQA](#strategyqa), [MuSiQue](#musique),
 [ToolBench](#toolbench), and [ALFWorld](#alfworld).
-Upstream attribution, licensing terms, and citation requirements remain
-applicable to the corresponding source data.
+See [Data licenses and attribution](#data-licenses-and-attribution) for the
+applicable terms and source citations.
 
 ## Dataset-specific details
 
@@ -354,3 +355,46 @@ Paths in this table are relative to `ARGB-R/datasets/alfworld/`.
 | `resources.json` | Matching calibrated resource sidecar |
 
 The earlier balanced 100-DAG sample is not part of this paper-aligned release.
+
+## Data licenses and attribution
+
+The [repository MIT license](../../LICENSE) covers the ARGB code. ARGB-R incorporates material from four task datasets. The terms below apply to the corresponding sources. The [ARGB-S generator](../../ARGB-S/) creates synthetic workloads from parameters and random seeds.
+
+### What ARGB changes
+
+ARGB-R converts task examples into directed acyclic graphs, creates execution prompts and dependencies, labels operations as CPU or GPU work, and adds resource estimates. ToolBench graphs are split into two ordered files. The converted records can include source questions, answers, evidence, tool descriptions and task instructions. See the [release inventory and conversion notes](#dataset-specific-details) for the inputs and files for each source.
+
+When sharing an ARGB-R subset, identify the source and the ARGB conversion, retain applicable attribution and license notices, and describe any further changes. Cite the [Wenbo paper](../../README.md#citation) and the relevant source papers below. Links to specific upstream revisions document the terms reviewed. They do not identify the exact revisions used during conversion.
+
+### StrategyQA licensing and citation
+
+- **Source** — [StrategyQA](https://github.com/eladsegal/strategyqa) training questions and supporting facts. The [download script](../script/src/fetch_raw_datasets.py) points to [njf/StrategyQA](https://huggingface.co/datasets/njf/StrategyQA).
+- **Citation** — [Geva et al., *Did Aristotle Use a Laptop?*, TACL 2021](https://aclanthology.org/2021.tacl-1.21/).
+
+The [upstream repository license](https://github.com/eladsegal/strategyqa/blob/1ba1e97452e189569357876f2854b01357ffbe37/LICENSE) is MIT, copyright 2021 Elad Segal. A [license copy](licenses/StrategyQA-MIT.txt) is included for material covered by that license. The authors point to a [separate dataset download](https://allenai.org/data/strategyqa). We could not confirm the terms for redistributing that download or its text in converted records. Check the dataset terms with the maintainers before redistributing this material.
+
+### MuSiQue licensing and citation
+
+- **Source** — [MuSiQue](https://github.com/StonyBrookNLP/musique) training questions and evidence passages.
+- **Citation** — [Harsh Trivedi, Niranjan Balasubramanian, Tushar Khot and Ashish Sabharwal, *MuSiQue*, TACL 2022](https://aclanthology.org/2022.tacl-1.31/).
+
+The [authors' data statement](https://github.com/StonyBrookNLP/musique/blob/922ac98f19a201998dbdae6d7f2887a5258dbdeb/README.md#data) specifies [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the authors, link the source and license, retain applicable notices and indicate changes, including the ARGB graph conversion. See the [license text](licenses/MuSiQue-CC-BY-4.0.txt).
+
+### ToolBench / ToolLLM licensing and citation
+
+- **Source** — [ToolBench](https://github.com/OpenBMB/ToolBench), specifically `toolllama_G123_dfs_train.json`. ARGB uses task descriptions, tool information and invocation traces.
+- **Citation** — [Qin et al., *ToolLLM*, 2023](https://arxiv.org/abs/2307.16789).
+
+The [ToolBench authors](https://github.com/OpenBMB/ToolBench/blob/d56fdd89faf8c91fa135090b212bb9057ee5cfc2/README.md#data) specify [Apache License 2.0](licenses/ToolBench-Apache-2.0.txt) and describe the intended use as research and education only. They disavow endorsement of views in the data. Retain the license and applicable notices, and identify modified files. Consult the maintainers about uses outside the stated scope. Third-party tools and their responses may have separate terms.
+
+### ALFWorld / ALFRED licensing and citation
+
+- **Source** — [ALFWorld trajectory documentation](https://github.com/alfworld/alfworld/blob/aaba6870f86c5be6a08a491f32a50b906227bc3e/alfworld/data/README.md). ARGB uses task descriptions and action sequences from `json_2.1.1/train`, derived from ALFRED trajectories.
+- **Citations** — Shridhar et al., [*ALFWorld*, ICLR 2021](https://arxiv.org/abs/2010.03768) and [*ALFRED*, CVPR 2020](https://arxiv.org/abs/1912.01734).
+
+Both project repositories publish MIT licenses. Retain their copyright and permission notices for covered material. Check separate terms for any additional assets such as images or simulator binaries.
+
+| Project | Copyright | License copy |
+| --- | --- | --- |
+| [ALFWorld](https://github.com/alfworld/alfworld/blob/aaba6870f86c5be6a08a491f32a50b906227bc3e/LICENSE) | 2020 Mohit Shridhar and others | [MIT](licenses/ALFWorld-MIT.txt) |
+| [ALFRED](https://github.com/askforalfred/alfred/blob/f91f4c0c96c7a29f33d0557f86b0a21035379b3b/LICENSE) | 2019 ALFRED | [MIT](licenses/ALFRED-MIT.txt) |

@@ -3,8 +3,10 @@
 **Graph datasets for heterogeneous agent reasoning and CPU/GPU scheduling.**
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](ARGB-S/pyproject.toml)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
-[![Documentation](https://img.shields.io/badge/Documentation-Read-blue?style=flat-square)](#documentation)
+[![Code license](https://img.shields.io/badge/Code-MIT-green?style=flat-square)](LICENSE)
+[![Preprint](https://img.shields.io/badge/Preprints.org-Wenbo-orange?style=flat-square)](https://www.preprints.org/manuscript/202611.0942)
+
+[Wenbo system](https://github.com/wenbo-project/wenbo) · [Documentation](#documentation) · [Data licenses](ARGB-R/docs/DETAILS.md#data-licenses-and-attribution) · [Citation](#citation)
 
 The Agent Reasoning Graph Benchmark (ARGB) combines graphs derived from public agent reasoning tasks (**ARGB-R**) with configurable synthetic workloads (**ARGB-S**) for controlled experiments and evaluation across task domains.
 
@@ -25,16 +27,48 @@ ARGB/
 
 ## ARGB-R: Real-Task-Derived Dataset
 
-ARGB-R is derived from four public agent reasoning task datasets, covering factual reasoning, multi-hop evidence reasoning, tool use, and embodied interaction.
+ARGB-R contains **55,372 directed acyclic graphs (DAGs)** derived from four public task datasets. Each graph pairs a workflow with resource estimates for its operations and dependencies.
+
+### Dataset Statistics
+
+Counts for [ARGB-R v1.1.0](ARGB-R/datasets/manifest.json) cover the released graphs after conversion.
+
+| Dataset | Graphs | Nodes | Edges | GPU nodes | CPU nodes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [StrategyQA](https://github.com/eladsegal/strategyqa) | 2,061 | 7,642 | 6,090 | 5,623 | 2,019 |
+| [MuSiQue](https://github.com/StonyBrookNLP/musique) | 19,938 | 95,044 | 85,668 | 54,497 | 40,547 |
+| [ToolBench](https://github.com/OpenBMB/ToolBench) | 26,999 | 124,408 | 131,936 | 51,136 | 73,272 |
+| [ALFWorld](https://github.com/alfworld/alfworld) | 6,374 | 76,455 | 79,065 | 33,908 | 42,547 |
+| **Total** | **55,372** | **303,549** | **302,759** | **145,164** | **158,385** |
+
+### Load a Graph and Its Resource Estimates
+
+Run this Python example from the repository root. It uses only the standard library. Match the workflow in `dags.json` to its costs in `resources.json` by `dag_id`.
+
+```python
+import json
+from pathlib import Path
+
+folder = Path("ARGB-R/datasets/strategyqa")
+graphs = json.loads((folder / "dags.json").read_text(encoding="utf-8"))
+resources = json.loads((folder / "resources.json").read_text(encoding="utf-8"))
+costs = {record["dag_id"]: record["estimated_cost"] for record in resources["dags"]}
+
+graph = graphs[0]
+print(graph["dag_id"], len(graph["nodes"]), len(graph["edges"]))
+print(costs[graph["dag_id"]])
+```
+
+The first graph, `strategyqa_0001`, has four nodes and four edges. Use the same layout for MuSiQue and ALFWorld. For ToolBench, read both graph files in the order listed in [dags.index.json](ARGB-R/datasets/toolbench/dags.index.json). Both files share one `resources.json`.
 
 ### Source Datasets
 
 | Dataset | Task domain | Information extracted |
-|---|---|---|
-| [StrategyQA](https://github.com/eladsegal/strategyqa) | Factual reasoning | Questions and supporting facts |
-| [MuSiQue](https://github.com/stonybrooknlp/musique) | Multi-hop evidence reasoning | Questions and evidence passages |
-| [ToolBench / ToolLLM](https://github.com/OpenBMB/ToolBench) | Tool use | Task descriptions, available tools, and invocation traces |
-| [ALFWorld](https://github.com/alfworld/alfworld) | Embodied interaction | Goals, environment descriptions, and action sequences |
+| --- | --- | --- |
+| StrategyQA | Factual reasoning | Questions and supporting facts |
+| MuSiQue | Multi-hop evidence reasoning | Questions and evidence passages |
+| ToolBench / ToolLLM | Tool use | Task descriptions, available tools, and invocation traces |
+| ALFWorld | Embodied interaction | Goals, environment descriptions, and action sequences |
 
 ### Construction Pipeline
 
@@ -53,23 +87,20 @@ Reasoning graphs are not inherently subject to an acyclicity constraint. To simp
 
 Each normalized graph records its source dataset. Each node contains an identifier, an execution prompt, and a CPU/GPU resource label. Each edge specifies its source and destination node identifiers.
 
-The released graphs and matching resource files are organized under `ARGB-R/datasets/`. See the [ARGB-R dataset details](ARGB-R/docs/DETAILS.md) for dataset sources, conversion setup and commands, release statistics, loading instructions, resource semantics, and file integrity information. The conversion entry point is [`ARGB-R/script/convert_dag.py`](ARGB-R/script/convert_dag.py), with supporting modules under `ARGB-R/script/src/`. Read ToolBench shards in the order listed in `dags.index.json` and keep each graph file with its matching `resources.json`.
+The resource files report GPU token estimates, simulated CPU occupancy in milliseconds and edge data volumes in bytes. CPU estimates exclude external service and network latency. See the [ARGB-R guide](ARGB-R/docs/DETAILS.md) for conversion commands, cost assumptions and integrity checks, or inspect the [conversion script](ARGB-R/script/convert_dag.py).
 
 ## ARGB-S: Synthetic Dataset
 
-ARGB-S generates synthetic layered dependency graphs using the `graph_generator` Python package. Nodes represent CPU or GPU operations with sampled execution times; GPU nodes also carry token counts. Directed edges represent dependencies between operations. TOML configuration controls graph shape, CPU/GPU sampling probabilities, and resource load distributions.
+ARGB-S generates synthetic layered dependency graphs using the `graph_generator` Python package. Nodes represent CPU or GPU operations with sampled execution times. GPU nodes also carry token counts. Directed edges represent dependencies between operations. TOML configuration controls graph shape, CPU/GPU sampling probabilities, and resource load distributions.
 
-### Quick Start
+### Installation
 
-Requires **Python 3.10 or later**. From the repository root:
+Use Python 3.10 or later. From the repository root, install the generator and run the examples below from `ARGB-S/`.
 
 ```sh
 cd ARGB-S
 python -m pip install -e .
-python examples/example.py
 ```
-
-The example writes JSON and HTML files to `ARGB-S/outputs/example_outputs/`. Open `ARGB-S/outputs/example_outputs/example_graphs.html` to inspect the generated graphs. Paths in the following Python examples are relative to `ARGB-S/` when it is the working directory.
 
 ### Generate a Single Graph
 
@@ -105,7 +136,7 @@ visualize(
 )
 ```
 
-`load_config()` loads the default generator configuration. TOML files contain `[generator]` settings; batch size, worker count, base seed, and output paths are set in `RunConfig`. When run from `ARGB-S/`, this batch configuration produces:
+`load_config()` loads the default generator configuration. TOML files contain `[generator]` settings. Batch size, worker count, base seed, and output paths are set in `RunConfig`. When run from `ARGB-S/`, this batch configuration produces:
 
 - `ARGB-S/outputs/generated_graphs.json`: a graph dataset with node layer information and the merged generator configuration.
 - `ARGB-S/outputs/generated_graphs_no_layer.json`: the same dataset with node `layer` fields omitted.
@@ -123,4 +154,21 @@ Packaged presets, custom TOML files, parameter overrides, and the `gpu_ratio` se
 
 ## License
 
-The code in this repository is released under the [MIT License](LICENSE). Upstream attribution, licensing terms, and citation requirements for the source datasets are covered in the [ARGB-R dataset details](ARGB-R/docs/DETAILS.md#integrity-and-provenance).
+The ARGB code is released under the [MIT License](LICENSE). For ARGB-R, see the [source data licenses and attribution](ARGB-R/docs/DETAILS.md#data-licenses-and-attribution).
+
+## Citation
+
+If you use ARGB in your research, please cite the [Wenbo preprint](https://www.preprints.org/manuscript/202611.0942). For ARGB-R experiments, also cite the [original datasets](ARGB-R/docs/DETAILS.md#data-licenses-and-attribution) you use.
+
+```bibtex
+@article{chen2026wenbo,
+  title   = {{Wenbo}: Scaling Agent Reasoning via Dynamic {DAG} Scheduling},
+  author  = {Chen, Feiyang and Yang, Junqing and Zhang, Wentao and
+             Wang, Zheng and Pan, Li and Li, Jianhua},
+  journal = {Preprints},
+  year    = {2026},
+  month   = nov,
+  doi     = {10.20944/preprints202611.0942.v1},
+  url     = {https://doi.org/10.20944/preprints202611.0942.v1}
+}
+```
